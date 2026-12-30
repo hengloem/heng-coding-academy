@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("STUDENT") // "STUDENT" | "ADMIN"
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  enrollments  Enrollment[]
+}
+
+model Course {
+  id            Int          @id @default(autoincrement())
+  slug          String       @unique
+  title         String
+  titleKm       String?
+  level         String
+  summary       String
+  description   String
+  durationWeeks Int
+  lessons       Int
+  highlight     String
+  theme         String       @default("web") // "web" | "app" | "db" | "ui" | "ai" | "full"
+  priceUsd      Int          @default(0)
+  syllabus      String       @default("[]") // JSON string array
+  published     Boolean      @default(true)
+  sortOrder     Int          @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  enrollments   Enrollment[]
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  type      String   @default("TRIAL") // "TRIAL" | "CONTACT"
+  status    String   @default("NEW") // "NEW" | "CONTACTED" | "ENROLLED" | "CANCELLED"
+  fullName  String
+  email     String
+  phone     String?
+  message   String?
+  courseId  Int?
+  userId    Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+  @@index([courseId])
+}
